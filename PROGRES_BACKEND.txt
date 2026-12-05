@@ -5,7 +5,38 @@ STAREA ACTUALĂ
 
 Backendul este implementat și verificat local pe TypeScript + Cloudflare
 Workers + D1 (SQLite). Autentificarea este integrată în Workerul comun.
+Frontendul mobil este conectat la autentificare prin email/parolă.
 Folosirea în cloud mai necesită migrarea auth și configurarea OAuth.
+
+INTEGRARE DEMO FRONTEND — test_v1_demo_auth
+
+- Am adus demo-ul colegului din main, commit 90885c2.
+- Integrarea inițială a fost fast-forward, fără conflicte de fișiere.
+- Am înlocuit loginul simulat cu înregistrare și login prin API + D1 local.
+- Formularul are câmpuri reale, validare, stare de așteptare și erori afișate.
+- Profilul afișează numele și emailul utilizatorului din DB.
+- Sesiunea este păstrată în sessionStorage și verificată pe server la refresh.
+- Logoutul revocă sesiunea și resetează datele modificate local în demo.
+- Butoanele Google/Apple sunt dezactivate până la configurarea OAuth și SDK.
+- Designul colegului și ecranele pentru terenuri, meciuri, competiții și
+  rezervări sunt păstrate; aceste date și plățile rămân simulate.
+- Vite trimite /api către Workerul local și permite testarea din aceeași
+  rețea pe telefon, prin adresa Network sau codul QR afișat.
+- Comanda npm run dev:demo pornește API-ul și interfața împreună.
+- Verificare: 25 teste backend + 6 teste client auth + 3 teste browser trecute.
+- Buildurile backend și frontend au trecut. Fluxurile au fost testate și
+  într-o fereastră Chrome vizibilă, cu D1 local, fără modificări în cloud.
+
+Pornire demo din rădăcină:
+
+  npm ci
+  npm --prefix src/mobile ci
+  npm run dev:demo
+
+Interfață: http://localhost:5173
+Pe telefon: adresa Network afișată în terminal, pe aceeași rețea.
+Pentru un cont nou folosește „Nu ai cont? Creează un cont”.
+Pentru o bază locală nouă sunt necesare comenzile DB din secțiunea de mai jos.
 
 CE AM IMPLEMENTAT
 
@@ -96,7 +127,7 @@ Din rădăcina proiectului, cu Node.js >= 22:
 
 API local: http://localhost:8787
 Verificare în browser: http://localhost:8787/health
-Backendul returnează JSON; interfața de login trebuie conectată de frontend.
+Backendul returnează JSON; demo-ul mobil folosește deja API-ul pentru auth.
 
 Numai pentru o bază LOCALĂ nouă și goală, înainte de pornire:
 
@@ -131,8 +162,8 @@ Conturile email/parolă au emailVerified=false până la un flux de confirmare.
 GIT ȘI CLOUD
 
 Repository: https://github.com/CristiPopa05/polihack_reservo
-Branch local de lucru: feat/auth-integration, pornit de la main.
-La ultima verificare, backend remote era încă la structura inițială.
+Branch local de lucru: test_v1_demo_auth, cu demo-ul din main integrat.
+Implementarea inițială auth este în feat/auth-integration și a fost pusă pe main.
 Modificările sunt grupate pe acest branch pentru integrare în repository.
 Starea commiturilor și sincronizarea cu remote se verifică prin git status -sb.
 Nu am publicat Workerul și nu am aplicat migrări în baza din cloud.

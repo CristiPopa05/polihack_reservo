@@ -69,3 +69,36 @@ npm run build
 Schema comună rămâne gestionată de Cristi. Fișierul `src/backend/src/modules/auth/migrations/0001_auth.sql` este propunerea pentru tabelele auth; nu modifică `users`. Cristi îl integrează în migrările echipei înainte de folosirea auth în cloud. Nu reaplica schema completă peste baza remote existentă. Această integrare nu aplică migrări remote și nu publică pe Cloudflare.
 
 Contractul API și detaliile pentru Google/Apple sunt în [documentația auth](src/backend/src/modules/auth/README.md).
+
+## Demo mobil cu autentificare reală
+
+Integrarea frontendului din `main` este pe branch-ul `test_v1_demo_auth`. Loginul și înregistrarea folosesc API-ul și D1 local; datele despre terenuri, rezervări, meciuri și plăți rămân cele simulate din prototipul colegului.
+
+Instalare din rădăcină:
+
+```sh
+npm ci
+npm --prefix src/mobile ci
+# Numai pe o bază locală nouă și goală:
+npm run db:local
+npm run db:local:auth
+# Pornește împreună API-ul și frontendul:
+npm run dev:demo
+```
+
+Deschide `http://localhost:5173` și alege „Nu ai cont? Creează un cont”. Pe telefon, conectat la aceeași rețea, folosește adresa Network sau codul QR afișat de Vite. Browserul trimite cererile `/api/*` prin proxy-ul local către backend, inclusiv de pe telefon. `npm run dev` pornește în continuare doar API-ul; `npm run dev:mobile` pornește doar frontendul. Porturile sunt 8787 pentru API și 5173 pentru interfață; închide procesele anterioare de pe aceste porturi înainte de a porni demo-ul.
+
+Profilul afișează utilizatorul din DB. Tokenul este păstrat în `sessionStorage` pentru fila curentă și verificat cu `/api/auth/me` după refresh. Logoutul revocă sesiunea pe server, șterge tokenul și resetează modificările locale din demo. Formularul afișează erorile reale și nu permite intrarea fără autentificare. Google/Apple sunt dezactivate în UI până la configurarea aplicațiilor OAuth și integrarea SDK-urilor; butoanele nu simulează autentificarea. Recuperarea parolei nu este încă implementată.
+
+Verificări pentru demo:
+
+```sh
+npm run test:mobile
+npm run build:mobile
+# Cu npm run dev:demo deja pornit și Google Chrome instalat:
+npm run test:demo
+# Aceleași teste cu fereastra browserului vizibilă:
+npm --prefix src/mobile run test:e2e:visible
+```
+
+Testele din browser creează conturi unice doar în D1 local și verifică înregistrarea, profilul, refreshul, logoutul, emailul duplicat, parola greșită și răspunsurile de eroare. Nu publică aplicația și nu modifică baza din cloud.

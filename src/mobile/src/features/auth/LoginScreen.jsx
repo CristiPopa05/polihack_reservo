@@ -4,12 +4,21 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 export function LoginScreen({ onLogin, darkMode, onToggleDarkMode, onShowToast }) {
-  const [identifier, setIdentifier] = useState('alex.popescu@cluj.ro');
-  const [password, setPassword] = useState('••••••••');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [register, setRegister] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    onLogin();
+    if (pending) return;
+    setError('');
+    setPending(true);
+    try { await onLogin({ email: identifier.trim(), password, name: name.trim(), register }); }
+    catch (failure) { setError(failure.message); }
+    finally { setPending(false); }
   };
 
   return (
@@ -76,17 +85,38 @@ export function LoginScreen({ onLogin, darkMode, onToggleDarkMode, onShowToast }
           onSubmit={handleSubmit}
           className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-[0_14px_34px_rgba(24,32,44,0.10)]"
         >
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-extrabold text-foreground">
+              {register ? 'Creează-ți contul' : 'Bine ai revenit!'}
+            </h2>
+            <p className="text-xs font-medium text-muted-foreground">
+              {register ? 'Un singur cont pentru toate terenurile tale.' : 'Intră în cont pentru a continua.'}
+            </p>
+          </div>
+          {register ? (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="register-name" className="text-xs font-extrabold text-foreground">Nume complet</label>
+              <Input id="register-name" name="name" autoComplete="name" required maxLength={80}
+                value={name} onChange={event => setName(event.target.value)} disabled={pending} placeholder="Numele tău" />
+            </div>
+          ) : null}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="login-id" className="text-xs font-extrabold text-foreground">
-              Email sau telefon
+              Email
             </label>
             <div className="relative">
               <Mail className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-primary" />
               <Input
                 id="login-id"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+                disabled={pending}
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="ex. alex@cluj.ro sau 07xx..."
+                placeholder="ex. nume@email.ro"
                 className="h-13 rounded-2xl pl-11 text-sm font-semibold"
               />
             </div>
@@ -102,8 +132,8 @@ export function LoginScreen({ onLogin, darkMode, onToggleDarkMode, onShowToast }
                 onClick={() =>
                   onShowToast?.({
                     type: 'info',
-                    title: 'Prototip Demo activ',
-                    description: 'Apasă direct „Intră în cont” pentru a explora aplicația.',
+                    title: 'Recuperarea parolei',
+                    description: 'Resetarea parolei nu este încă disponibilă. Contactează echipa Reservo pentru ajutor.',
                   })
                 }
                 className="text-xs font-bold text-sport-blue cursor-pointer"
@@ -115,7 +145,13 @@ export function LoginScreen({ onLogin, darkMode, onToggleDarkMode, onShowToast }
               <Lock className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-primary" />
               <Input
                 id="login-pass"
+                name="password"
                 type="password"
+                autoComplete={register ? 'new-password' : 'current-password'}
+                required
+                minLength={12}
+                maxLength={128}
+                disabled={pending}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Parola ta"
@@ -124,9 +160,17 @@ export function LoginScreen({ onLogin, darkMode, onToggleDarkMode, onShowToast }
             </div>
           </div>
 
-          <Button type="submit" variant="accent" size="lg" className="mt-1 w-full">
-            Intră în cont
+          {register ? <p className="text-xs text-muted-foreground">Parola trebuie să aibă cel puțin 12 caractere.</p> : null}
+          {error ? <p role="alert" className="rounded-xl bg-coral-soft p-3 text-sm font-semibold text-coral-soft-foreground">{error}</p> : null}
+
+          <Button type="submit" variant="accent" size="lg" className="mt-1 w-full" disabled={pending}>
+            {pending ? 'Se verifică…' : register ? 'Creează cont' : 'Intră în cont'}
           </Button>
+
+          <button type="button" disabled={pending} className="text-sm font-bold text-sport-blue cursor-pointer disabled:opacity-50"
+            onClick={() => { setRegister(value => !value); setError(''); setPassword(''); }}>
+            {register ? 'Ai deja cont? Intră în cont' : 'Nu ai cont? Creează un cont'}
+          </button>
 
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-border" />
@@ -139,7 +183,8 @@ export function LoginScreen({ onLogin, darkMode, onToggleDarkMode, onShowToast }
             variant="outline"
             size="default"
             className="w-full"
-            onClick={onLogin}
+            disabled
+            aria-describedby="social-status"
           >
             <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
               <path
@@ -161,6 +206,12 @@ export function LoginScreen({ onLogin, darkMode, onToggleDarkMode, onShowToast }
             </svg>
             Continuă cu Google
           </Button>
+          <Button type="button" variant="outline" className="w-full" disabled aria-describedby="social-status">
+            Continuă cu Apple
+          </Button>
+          <p id="social-status" className="text-center text-xs text-muted-foreground">
+            Autentificarea cu Google și Apple va fi disponibilă în curând.
+          </p>
         </form>
 
         <div className="mt-5 flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground">

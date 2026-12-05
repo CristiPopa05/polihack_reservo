@@ -83,7 +83,7 @@ Erori:
 | 429 | `RATE_LIMITED` și `Retry-After: 900` |
 | 503 | `PROVIDER_NOT_CONFIGURED`, `AUTH_BUSY` (reîncearcă după 2 secunde) |
 
-După expirarea sesiunii, utilizatorul se autentifică din nou. Tokenurile sunt valabile 7 zile și sunt revocabile imediat. Păstrează tokenul în memoria aplicației web sau într-un store securizat al aplicației mobile; nu îl trimite în URL și nu îl scrie în loguri.
+După expirarea sesiunii, utilizatorul se autentifică din nou. Tokenurile sunt valabile 7 zile și sunt revocabile imediat. Frontendul demo păstrează tokenul în `sessionStorage` pentru fila curentă și verifică identitatea cu `/api/auth/me` la refresh; profilul nu este acceptat din date locale neverificate. Când stocarea browserului este dezactivată, clientul folosește memoria. Nu trimite tokenul în URL și nu îl scrie în loguri.
 
 ## Google și Apple
 

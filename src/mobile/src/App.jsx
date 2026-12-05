@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LoginScreen } from '@/features/auth/LoginScreen';
+import { authClient } from '@/features/auth/authClient';
 import { VenuesTab } from '@/features/venues/VenuesTab';
 import { VenueScheduleSheet } from '@/features/bookings/VenueScheduleSheet';
 import { MatchesTab } from '@/features/matches/MatchesTab';
@@ -34,7 +35,10 @@ const SAMPLE_TEAMMATES = [
 ];
 
 export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const isAuthenticated = Boolean(user);
   const [activeTab, setActiveTab] = useState('venues');
   const [darkMode, setDarkMode] = useState(false);
 
@@ -63,6 +67,19 @@ export default function App() {
       setToast(null);
     }, 3400);
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    authClient.restoreSession(controller.signal)
+      .then(restoredUser => {
+        if (!controller.signal.aborted) setUser(restoredUser);
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) showToast({ type: 'info', title: 'Conexiune indisponibilă', description: error.message });
+      })
+      .finally(() => { if (!controller.signal.aborted) setCheckingSession(false); });
+    return () => controller.abort();
+  }, [showToast]);
 
   useEffect(() => {
     return () => {
@@ -105,18 +122,33 @@ export default function App() {
     }
   };
 
-  const handleLogin = () => {
-    setIsAuthenticated(true);
+  const handleLogin = async ({ email, password, name, register }) => {
+    const authenticatedUser = register
+      ? await authClient.register({ email, password, name })
+      : await authClient.login({ email, password });
+    setUser(authenticatedUser);
     setActiveTab('venues');
     showToast({
       type: 'success',
-      title: 'Salut, Alex! Bun venit în Reservo',
-      description: 'Ai 5 baze sportive disponibile azi în Cluj-Napoca.',
+      title: `Salut, ${authenticatedUser.name}! Bun venit în Reservo`,
+      description: 'Explorează terenurile din demo-ul Cluj-Napoca.',
     });
   };
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try { await authClient.logout(); }
+    catch (error) {
+      showToast({ type: 'info', title: 'Deconectarea nu a reușit', description: error.message });
+      return;
+    } finally { setLoggingOut(false); }
+    setUser(null);
+    setVenues(INITIAL_VENUES);
+    setMatches(INITIAL_MATCHES);
+    setCompetitions(INITIAL_COMPETITIONS);
+    setBookings(INITIAL_BOOKINGS);
+    setWaitlist(INITIAL_WAITLIST);
     handleCloseVenueSheet();
     setAdminPreviewOpen(false);
     setActiveTab('venues');
@@ -307,7 +339,11 @@ export default function App() {
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-background sm:h-[min(860px,94dvh)] sm:max-w-[430px] sm:rounded-[38px] sm:border sm:border-border sm:shadow-[0_24px_60px_rgba(24,32,44,0.16)]">
         <ToastBanner toast={toast} />
 
-        {!isAuthenticated ? (
+        {checkingSession ? (
+          <div role="status" className="flex flex-1 items-center justify-center p-8 text-sm font-bold text-muted-foreground">
+            Se verifică sesiunea…
+          </div>
+        ) : !isAuthenticated ? (
           <div ref={scrollContainerRef} className="flex-1 overflow-y-auto">
             <LoginScreen
               onLogin={handleLogin}
@@ -319,6 +355,9 @@ export default function App() {
         ) : (
           <>
             <main ref={scrollContainerRef} className="flex-1 overflow-y-auto">
+              <p className="bg-primary-soft px-4 py-2 text-center text-xs font-semibold text-primary-soft-foreground">
+                Demo: terenurile, rezervările și plățile sunt simulate.
+              </p>
               {activeTab === 'venues' ? (
                 <VenuesTab
                   venues={venues}
@@ -349,6 +388,8 @@ export default function App() {
 
               {activeTab === 'profile' ? (
                 <ProfileTab
+                  user={user}
+                  loggingOut={loggingOut}
                   bookings={bookings}
                   waitlist={waitlist}
                   darkMode={darkMode}

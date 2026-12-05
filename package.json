@@ -6,7 +6,12 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "dev": "wrangler dev",
+    "dev:mobile": "npm --prefix src/mobile run dev",
+    "dev:demo": "node scripts/dev-demo.mjs",
     "build": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "build:mobile": "npm --prefix src/mobile run build",
+    "test:mobile": "npm --prefix src/mobile test",
+    "test:demo": "npm --prefix src/mobile run test:e2e",
     "typecheck": "npm run typecheck --workspace @reservo/auth",
     "test": "npm test --workspace @reservo/auth",
     "db:local": "wrangler d1 execute DB --local --file src/backend/db/schema.sql",

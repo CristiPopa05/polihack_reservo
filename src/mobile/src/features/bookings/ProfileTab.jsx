@@ -23,6 +23,8 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 
 export function ProfileTab({
+  user,
+  loggingOut,
   bookings,
   waitlist,
   darkMode,
@@ -39,14 +41,16 @@ export function ProfileTab({
         <div className="bg-gradient-to-r from-[#0D9488] to-[#2563EB] p-4 text-[#FDFCFB]">
           <div className="flex items-center gap-3.5">
             <Avatar className="size-14 border-2 border-[#D9F99D] bg-[#D9F99D] text-[#14302E]">
-              <AvatarFallback className="text-base font-extrabold">AP</AvatarFallback>
+              <AvatarFallback className="text-base font-extrabold">
+                {user.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()}
+              </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-lg font-extrabold tracking-tight text-[#FDFCFB]">
-                Alex Popescu
+                {user.name}
               </h1>
               <p className="text-xs font-semibold text-[#E0F2FE]">
-                alex.popescu@cluj.ro • Cluj-Napoca
+                {user.email} • Cluj-Napoca
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#FDFCFB]/20 px-2.5 py-0.5 text-[11px] font-extrabold text-[#FDFCFB]">
@@ -277,12 +281,12 @@ export function ProfileTab({
           onClick={onOpenAdminPreview}
         >
           <LayoutGrid />
-          Mod Administrator
+          Previzualizare administrator (Demo)
         </Button>
 
-        <Button variant="outline" size="default" className="w-full" onClick={onLogout}>
+        <Button variant="outline" size="default" className="w-full" onClick={onLogout} disabled={loggingOut}>
           <LogOut />
-          Deconectare
+          {loggingOut ? 'Se deconectează…' : 'Deconectare'}
         </Button>
       </Card>
     </div>
