@@ -1,0 +1,12 @@
+{
+  "name": "polihack-reservo",
+  "main": "src/backend/src/index.mjs",
+  "compatibility_date": "2026-12-05",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sintetic",
+      "database_id": "8de0d16e-b840-4059-a946-24c2dea26270"
+    }
+  ]
+}
