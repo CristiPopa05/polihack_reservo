@@ -1,0 +1,19 @@
+{
+  "name": "Reservo — Rezervări Terenuri Sportive",
+  "short_name": "Reservo",
+  "description": "Rezervă terenuri sportive în Cluj-Napoca, împarte plata cu echipa și găsește locuri libere la meciuri.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F9F8F6",
+  "theme_color": "#0D9488",
+  "lang": "ro",
+  "icons": [
+    {
+      "src": "/icon-reservo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

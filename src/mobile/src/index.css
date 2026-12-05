@@ -1,0 +1,251 @@
+@import "tailwindcss";
+
+:root {
+  /* 60% Warm Neutral Ground (zero pure #FFFFFF or #000000) */
+  --background: #F9F8F6;
+  --foreground: #18202C;
+  --card: #FDFCFB;
+  --card-foreground: #18202C;
+  --popover: #FDFCFB;
+  --popover-foreground: #18202C;
+  --secondary: #F0EDE7;
+  --secondary-foreground: #273244;
+  --muted: #E9E5DD;
+  --muted-foreground: #5C677A;
+  --border: #E5E3DC;
+  --input: #DDDAD1;
+  --outer-shell: #EAE6DE;
+
+  /* 30% + 10% Multi-Hue Joyful Sport Accents (with 3D Duolingo/Geotrivia bottom lips) */
+  --primary: #0D9488;
+  --primary-lip: #0F766E;
+  --primary-foreground: #FDFCFB;
+  --primary-soft: #DCF7F3;
+  --primary-soft-foreground: #0D6E66;
+
+  --sport-blue: #2563EB;
+  --sport-blue-lip: #1D4ED8;
+  --sport-blue-soft: #DBEAFE;
+  --sport-blue-soft-foreground: #1E40AF;
+
+  --accent: #F97316;
+  --accent-lip: #C2410C;
+  --accent-foreground: #FDFCFB;
+  --peach: #F4A261;
+  --peach-soft: #FFEDD5;
+  --peach-soft-foreground: #B45309;
+
+  --amber: #F59E0B;
+  --amber-lip: #B45309;
+  --amber-soft: #FEF3C7;
+  --amber-soft-foreground: #92400E;
+  --lime-highlight: #D9F99D;
+
+  --sky: #38BDF8;
+  --sky-lip: #0284C7;
+  --sky-soft: #E0F2FE;
+  --sky-soft-foreground: #0369A1;
+
+  --violet: #A855F7;
+  --violet-lip: #7E22CE;
+  --violet-soft: #F3E8FF;
+  --violet-soft-foreground: #7E22CE;
+
+  --coral: #FB7185;
+  --coral-lip: #E11D48;
+  --coral-soft: #FFE4E6;
+  --coral-soft-foreground: #BE123C;
+
+  --destructive: #DC2626;
+  --destructive-foreground: #FDFCFB;
+  --ring: #0D9488;
+  --radius: 1rem;
+}
+
+.dark {
+  --background: #141821;
+  --foreground: #F2F4F8;
+  --card: #1C2230;
+  --card-foreground: #F2F4F8;
+  --popover: #1C2230;
+  --popover-foreground: #F2F4F8;
+  --secondary: #242D3F;
+  --secondary-foreground: #D9E1EE;
+  --muted: #202838;
+  --muted-foreground: #95A3BA;
+  --border: #2B3549;
+  --input: #313D54;
+  --outer-shell: #0D1017;
+
+  --primary: #14B8A6;
+  --primary-lip: #0F766E;
+  --primary-foreground: #0E1719;
+  --primary-soft: #123638;
+  --primary-soft-foreground: #5EEAD4;
+
+  --sport-blue: #3B82F6;
+  --sport-blue-lip: #1D4ED8;
+  --sport-blue-soft: #172A4E;
+  --sport-blue-soft-foreground: #93C5FD;
+
+  --accent: #F97316;
+  --accent-lip: #9A3412;
+  --accent-foreground: #FDFCFB;
+  --peach: #F4A261;
+  --peach-soft: #3D2414;
+  --peach-soft-foreground: #FDBA74;
+
+  --amber: #FACC15;
+  --amber-lip: #A16207;
+  --amber-soft: #382B11;
+  --amber-soft-foreground: #FDE047;
+  --lime-highlight: #BEF264;
+
+  --sky: #38BDF8;
+  --sky-lip: #0369A1;
+  --sky-soft: #122E42;
+  --sky-soft-foreground: #7DD3FC;
+
+  --violet: #C084FC;
+  --violet-lip: #7E22CE;
+  --violet-soft: #2E1D45;
+  --violet-soft-foreground: #D8B4FE;
+
+  --coral: #FB7185;
+  --coral-lip: #BE123C;
+  --coral-soft: #3E1A24;
+  --coral-soft-foreground: #FDA4AF;
+
+  --destructive: #EF4444;
+  --destructive-foreground: #FDFCFB;
+  --ring: #14B8A6;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-outer-shell: var(--outer-shell);
+  --color-ring: var(--ring);
+
+  --color-primary: var(--primary);
+  --color-primary-lip: var(--primary-lip);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+
+  --color-sport-blue: var(--sport-blue);
+  --color-sport-blue-lip: var(--sport-blue-lip);
+  --color-sport-blue-soft: var(--sport-blue-soft);
+  --color-sport-blue-soft-foreground: var(--sport-blue-soft-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-lip: var(--accent-lip);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-peach: var(--peach);
+  --color-peach-soft: var(--peach-soft);
+  --color-peach-soft-foreground: var(--peach-soft-foreground);
+
+  --color-amber: var(--amber);
+  --color-amber-lip: var(--amber-lip);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-soft-foreground: var(--amber-soft-foreground);
+  --color-lime-highlight: var(--lime-highlight);
+
+  --color-sky: var(--sky);
+  --color-sky-lip: var(--sky-lip);
+  --color-sky-soft: var(--sky-soft);
+  --color-sky-soft-foreground: var(--sky-soft-foreground);
+
+  --color-violet: var(--violet);
+  --color-violet-lip: var(--violet-lip);
+  --color-violet-soft: var(--violet-soft);
+  --color-violet-soft-foreground: var(--violet-soft-foreground);
+
+  --color-coral: var(--coral);
+  --color-coral-lip: var(--coral-lip);
+  --color-coral-soft: var(--coral-soft);
+  --color-coral-soft-foreground: var(--coral-soft-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--outer-shell);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-drop {
+  from {
+    transform: translateY(-14px) scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-toast-drop {
+  animation: toast-drop 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-toast-drop {
+    animation: none;
+  }
+}
