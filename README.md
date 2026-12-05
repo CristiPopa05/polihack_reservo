@@ -33,3 +33,11 @@ Platformă pentru rezervarea terenurilor de fotbal sintetic din Cluj-Napoca. Apl
 | `notifications` | Livrarea notificărilor când se eliberează un interval. Modulul se află în API. |
 
 Directoarele au fișiere `.gitkeep` ca să fie vizibile în Git până când echipa adaugă cod. Stack-ul fiecărei aplicații rămâne la alegerea echipei.
+
+## Schema D1
+
+[schema.sql](src/backend/db/schema.sql) conține definițiile tabelelor și indexurilor din baza `sintetic`. Pentru o bază locală nouă, rulează din rădăcina repo-ului comanda de mai jos.
+
+```sh
+npx wrangler d1 execute sintetic --local --file=src/backend/db/schema.sql
+```
