@@ -1,0 +1,20 @@
+{
+  "name": "reservo-auth",
+  "account_id": "dfe48fe11d5dfc0dc30a84dab037aff9",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "limits": { "cpu_ms": 30000 },
+  "triggers": { "crons": ["0 3 * * *"] },
+  "vars": {
+    "ALLOWED_ORIGINS": "http://localhost:3000,http://localhost:5173",
+    "GOOGLE_CLIENT_IDS": "",
+    "APPLE_CLIENT_IDS": ""
+  },
+  "d1_databases": [{
+    "binding": "AUTH_DB",
+    "database_name": "sintetic",
+    "database_id": "8de0d16e-b840-4059-a946-24c2dea26270",
+    "migrations_dir": "migrations",
+    "migrations_table": "auth_d1_migrations"
+  }]
+}

@@ -1,7 +1,15 @@
 {
   "name": "polihack-reservo",
+  "account_id": "dfe48fe11d5dfc0dc30a84dab037aff9",
   "main": "src/backend/src/index.mjs",
   "compatibility_date": "2026-12-05",
+  "limits": { "cpu_ms": 30000 },
+  "triggers": { "crons": ["0 3 * * *"] },
+  "vars": {
+    "ALLOWED_ORIGINS": "http://localhost:3000,http://localhost:5173",
+    "GOOGLE_CLIENT_IDS": "",
+    "APPLE_CLIENT_IDS": ""
+  },
   "d1_databases": [
     {
       "binding": "DB",

@@ -1,0 +1,16 @@
+{
+  "name": "reservo",
+  "private": true,
+  "type": "module",
+  "workspaces": ["src/backend/src/modules/auth"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "typecheck": "npm run typecheck --workspace @reservo/auth",
+    "test": "npm test --workspace @reservo/auth",
+    "db:local": "wrangler d1 execute DB --local --file src/backend/db/schema.sql",
+    "db:local:auth": "wrangler d1 execute DB --local --file src/backend/src/modules/auth/migrations/0001_auth.sql"
+  },
+  "devDependencies": { "wrangler": "4.171.0" }
+}

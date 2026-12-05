@@ -1,0 +1,139 @@
+RESERVO — PROGRES BACKEND
+Actualizat: 5 decembrie 2026
+
+STAREA ACTUALĂ
+
+Backendul este implementat și verificat local pe TypeScript + Cloudflare
+Workers + D1 (SQLite). Autentificarea este integrată în Workerul comun.
+Folosirea în cloud mai necesită migrarea auth și configurarea OAuth.
+
+CE AM IMPLEMENTAT
+
+- Înregistrare și login prin email și parolă.
+- Verificare server-side pentru ID tokenuri Google și Apple.
+- Challenge OAuth cu nonce, expirare și utilizare unică.
+- Sesiuni valabile 7 zile, utilizator curent, logout și logout pe toate dispozitivele.
+- Hashing scrypt pentru parole; în DB se păstrează hashul tokenului de sesiune.
+- Validarea datelor, limitarea încercărilor și verificarea originilor web (CORS).
+- Conturile noi primesc rolul player; clientul nu poate alege rolul.
+- Conturile cu același email nu sunt asociate automat între metodele de login.
+- Curățarea periodică a sesiunilor, challenge-urilor și limitelor expirate.
+
+INTEGRAREA CU CE A FĂCUT CRISTI
+
+- Am inspectat schema bazei D1 sintetic, fără modificarea datelor din cloud.
+- Am adus fișierele colegului din main, commit:
+  1224c8f1cf6b08131fc014451577315fce5d2cc2.
+- Workerul comun folosește bindingul DB către sintetic.
+- Auth folosește users.id, users.full_name și rolurile player/admin/superadmin.
+- Răspunsul API păstrează câmpul user.name, mapat din full_name.
+- Utilizatorii auth pot fi folosiți direct în rezervări prin users.id.
+- Schema comună src/backend/db/schema.sql a fost păstrată.
+- Am pregătit SQL separat pentru auth_credentials, auth_identities,
+  auth_sessions, auth_oauth_challenges și auth_rate_limits.
+- SQL-ul auth nu recreează și nu modifică tabela users.
+- Cristi rămâne responsabil de schema comună și migrările din cloud.
+
+ENDPOINTURI
+
+GET  /health                    Starea serverului
+GET  /api/venues                Lista terenurilor din D1
+POST /api/auth/register         Înregistrare email/parolă
+POST /api/auth/login            Login email/parolă
+POST /api/auth/oauth/challenge  Challenge Google/Apple
+POST /api/auth/google           Login cu ID token Google
+POST /api/auth/apple            Login cu ID token Apple
+GET  /api/auth/me               Utilizatorul autentificat
+POST /api/auth/logout           Revocarea sesiunii curente
+POST /api/auth/logout-all       Revocarea tuturor sesiunilor
+
+Prefixul /auth/* funcționează și el, pentru compatibilitate.
+Rutele protejate folosesc Authorization: Bearer <accessToken>.
+
+CE AM VERIFICAT
+
+- npm ci: instalare reușită; la ultima instalare, 0 vulnerabilități raportate.
+- npm run typecheck: trecut.
+- npm test: 25 din 25 de teste trecute pe Workerul comun și D1 local.
+- npm run build: trecut; este dry-run, fără publicare pe Cloudflare.
+- Inițializarea schemei comune și a tabelelor auth pe D1 local: reușită.
+- Test HTTP cu serverul pornit: health, venues, register, login, me și logout.
+- Parole greșite și sesiuni revocate: respinse corect cu 401.
+- Verificări pentru tokenuri false/expirate, replay OAuth, cereri concurente,
+  rollback, conturi existente și cheile externe din bookings: trecute.
+- Google/Apple au fost testate cu tokenuri și chei de test, nu cu conturi reale.
+
+Într-un test de rollback provocăm intenționat o eroare DB; mesajul generic
+de eroare din acel test este așteptat și testul verifică revenirea tranzacției.
+
+FIȘIERE IMPORTANTE
+
+src/backend/src/index.mjs
+  Workerul comun: health, venues și integrarea auth.
+src/backend/db/schema.sql
+  Schema comună adusă din Git de la Cristi.
+src/backend/src/modules/auth/src/
+  Implementarea autentificării.
+src/backend/src/modules/auth/migrations/0001_auth.sql
+  SQL-ul propus pentru Cristi; nu a fost aplicat de noi în cloud.
+src/backend/src/modules/auth/test/auth.test.mjs
+  Testele de autentificare și integrare.
+wrangler.jsonc
+  Configurația Workerului comun și bindingul DB.
+README.md și src/backend/src/modules/auth/README.md
+  Pornire, contract API și instrucțiuni de integrare.
+
+Dependențele se instalează ca npm workspace. Vechiul package-lock.json din
+modulul auth, de aproximativ 2.100 de linii, a fost înlocuit cu lockfile-ul
+comun din rădăcină. Codul auth a fost păstrat.
+
+PORNIRE ȘI VERIFICARE
+
+Din rădăcina proiectului, cu Node.js >= 22:
+
+  npm ci
+  npm run dev
+
+API local: http://localhost:8787
+Verificare în browser: http://localhost:8787/health
+Backendul returnează JSON; interfața de login trebuie conectată de frontend.
+
+Numai pentru o bază LOCALĂ nouă și goală, înainte de pornire:
+
+  npm run db:local
+  npm run db:local:auth
+
+Aceste două comenzi au fost deja rulate pe baza locală de lucru.
+Nu le repeta pe aceeași bază inițializată și nu aplica schema completă
+peste baza remote existentă.
+
+Pentru verificări:
+
+  npm run typecheck
+  npm test
+  npm run build
+
+CE MAI RĂMÂNE
+
+1. Cristi verifică și integrează SQL-ul auth în migrările echipei, apoi îl
+   aplică pe D1 din cloud. La ultima inspecție, tabelele auth lipseau acolo.
+2. Completăm GOOGLE_CLIENT_IDS, APPLE_CLIENT_IDS și originile frontendului.
+   Momentan providerii neconfigurați întorc 503 PROVIDER_NOT_CONFIGURED.
+3. Frontendul/mobilul integrează SDK-urile Google/Apple și trimite ID tokenul
+   împreună cu challengeId. Backendul nu are redirect/callback OAuth.
+4. Verificăm autentificarea cu conturi Google/Apple reale.
+5. Integrăm modificările în Git și publicăm Workerul după pregătirea DB.
+
+Nu sunt implementate trimiterea emailurilor de confirmare, resetarea parolei
+sau asocierea explicită a mai multor metode de login la același cont.
+Conturile email/parolă au emailVerified=false până la un flux de confirmare.
+
+GIT ȘI CLOUD
+
+Repository: https://github.com/CristiPopa05/polihack_reservo
+Branch local de lucru: feat/auth-integration, pornit de la main.
+La ultima verificare, backend remote era încă la structura inițială.
+Modificările sunt grupate pe acest branch pentru integrare în repository.
+Starea commiturilor și sincronizarea cu remote se verifică prin git status -sb.
+Nu am publicat Workerul și nu am aplicat migrări în baza din cloud.
+Fișierele .dev.vars și directoarele node_modules/.wrangler sunt ignorate în Git.
